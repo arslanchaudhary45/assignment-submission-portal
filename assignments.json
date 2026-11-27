@@ -1,0 +1,75 @@
+{
+  "teachers": [
+    {
+      "id": 1,
+      "name": "Dr. Sara Ali",
+      "subject": "Web Technologies"
+    },
+    {
+      "id": 2,
+      "name": "Mr. Ahmed Raza",
+      "subject": "Databases"
+    }
+  ],
+  "students": [
+    {
+      "id": 1,
+      "name": "Arslan Nasir",
+      "roll": "FA23-BSE-020"
+    },
+    {
+      "id": 2,
+      "name": "Ayesha Khan",
+      "roll": "FA23-BSE-021"
+    },
+    {
+      "id": 3,
+      "name": "Bilal Ahmed",
+      "roll": "FA23-BSE-022"
+    }
+  ],
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Build a REST API",
+      "description": "Build a Flask REST API with CRUD endpoints and document it.",
+      "course": "CSC337",
+      "teacher_id": 1,
+      "due": "2026-12-05",
+      "max_marks": 100,
+      "created": "2026-11-20"
+    },
+    {
+      "id": 2,
+      "title": "ER Diagram & SQL Schema",
+      "description": "Design an ER diagram for a library system and write the SQL.",
+      "course": "CSC302",
+      "teacher_id": 2,
+      "due": "2026-12-10",
+      "max_marks": 50,
+      "created": "2026-11-22"
+    }
+  ],
+  "submissions": [
+    {
+      "id": 1,
+      "assignment_id": 1,
+      "student_id": 1,
+      "content": "GitHub repo: github.com/arslanchaudhary45/rest-api — Flask API with 5 endpoints, Postman collection included.",
+      "submitted_on": "2026-11-26",
+      "late": false,
+      "marks": 88,
+      "feedback": "Clean code, good docs."
+    },
+    {
+      "id": 2,
+      "assignment_id": 1,
+      "student_id": 2,
+      "content": "Repo link attached: rest-api-ayesha — all endpoints working.",
+      "submitted_on": "2026-11-27",
+      "late": false,
+      "marks": null,
+      "feedback": null
+    }
+  ]
+}

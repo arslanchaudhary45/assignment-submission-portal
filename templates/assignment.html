@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ assignment.title }}</h2>
+  <p>{{ assignment.description or 'No description.' }}</p>
+  <p>Course <strong>{{ assignment.course }}</strong> &middot; due <strong>{{ assignment.due }}</strong> &middot; max marks <strong>{{ assignment.max_marks }}</strong> &middot; <span class="badge {{ 'green' if status == 'open' else 'amber' if status == 'due today' else 'red' }}">{{ status }}</span></p>
+  <h3>Submit your work</h3>
+  <form method="post" action="{{ url_for('submit', assignment_id=assignment.id) }}">
+    <div class="form-row">
+      <div class="field"><label for="student">Student</label><select id="student" name="student_id">{% for s in students %}<option value="{{ s.id }}">{{ s.name }} ({{ s.roll }})</option>{% endfor %}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="content">Your work (text, repo link or file link)</label><textarea id="content" name="content" rows="4" required placeholder="Paste your answer, or a link to your repo / document."></textarea></div>
+    </div>
+    <button class="btn" type="submit">Submit work</button>
+  </form>
+  <p class="help">Submitting again replaces your earlier submission (and clears its grade, so it gets re-graded). Late submissions are accepted but flagged as late.</p>
+</div>
+
+<div class="card">
+  <h2>Submissions ({{ submissions|length }})</h2>
+  {% if submissions %}
+  <table>
+    <thead><tr><th>Student</th><th>Submitted</th><th>Work</th><th>Marks</th><th>Feedback</th><th>Grade</th></tr></thead>
+    <tbody>
+      {% for s in submissions %}
+      <tr>
+        <td><strong>{{ s.student.name if s.student else '?' }}</strong><br><span class="help">{{ s.student.roll if s.student else '' }}</span></td>
+        <td>{{ s.submitted_on }}{% if s.late %} <span class="badge amber">late</span>{% endif %}</td>
+        <td>{{ s.content }}</td>
+        <td class="num">{% if s.marks is not none %}<span class="badge green">{{ s.marks }}/{{ assignment.max_marks }}</span>{% else %}<span class="badge gray">not graded</span>{% endif %}</td>
+        <td>{{ s.feedback or '&ndash;' }}</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('grade', submission_id=s.id) }}">
+            <input type="number" name="marks" step="0.5" min="0" max="{{ assignment.max_marks }}" placeholder="marks" style="width: 80px;" required>
+            <button class="btn small" type="submit">Grade</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No submissions yet.</p>
+  {% endif %}
+  <div class="btn-row"><a class="btn secondary" href="{{ url_for('index') }}">Back to assignments</a></div>
+</div>
+{% endblock %}

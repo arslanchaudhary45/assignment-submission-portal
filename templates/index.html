@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Assignments</div><div class="value">{{ stats.assignments }}</div></div>
+  <div class="stat"><div class="label">Submissions</div><div class="value">{{ stats.submissions }}</div></div>
+  <div class="stat"><div class="label">Awaiting grading</div><div class="value {{ 'red' if stats.pending else '' }}">{{ stats.pending }}</div></div>
+  <div class="stat"><div class="label">Students</div><div class="value">{{ stats.students }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Publish an assignment</h2>
+  <form method="post" action="{{ url_for('publish') }}">
+    <div class="form-row">
+      <div class="field"><label for="atitle">Title</label><input type="text" id="atitle" name="title" required></div>
+      <div class="field"><label for="acourse">Course</label><input type="text" id="acourse" name="course" placeholder="CSC337" required></div>
+      <div class="field"><label for="ateacher">Teacher</label><select id="ateacher" name="teacher_id">{% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="adue">Due date</label><input type="date" id="adue" name="due" required></div>
+      <div class="field"><label for="amax">Max marks</label><input type="number" id="amax" name="max_marks" min="1" max="1000" value="100"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="adesc">Description</label><input type="text" id="adesc" name="description" placeholder="What should students do?"></div>
+    </div>
+    <button class="btn" type="submit">Publish assignment</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Add a teacher</h2>
+  <form method="post" action="{{ url_for('add_teacher') }}">
+    <div class="form-row">
+      <div class="field"><label for="tname">Name</label><input type="text" id="tname" name="name" required></div>
+      <div class="field"><label for="tsubject">Subject</label><input type="text" id="tsubject" name="subject" required></div>
+    </div>
+    <button class="btn" type="submit">Add teacher</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Add a student</h2>
+  <form method="post" action="{{ url_for('add_student') }}">
+    <div class="form-row">
+      <div class="field"><label for="sname">Name</label><input type="text" id="sname" name="name" required></div>
+      <div class="field"><label for="sroll">Roll number</label><input type="text" id="sroll" name="roll" required></div>
+    </div>
+    <button class="btn" type="submit">Add student</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Assignments</h2>
+  {% if assignments %}
+  <table>
+    <thead><tr><th>Assignment</th><th>Course</th><th>Due</th><th>Status</th><th>Submissions</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for a in assignments %}
+      <tr>
+        <td><strong>{{ a.title }}</strong><br><span class="help">#{{ a.id }} &middot; {{ a.description or 'No description' }}</span></td>
+        <td>{{ a.course }}</td>
+        <td>{{ a.due }}</td>
+        <td><span class="badge {{ 'green' if a.status == 'open' else 'amber' if a.status == 'due today' else 'red' }}">{{ a.status }}</span></td>
+        <td class="num">{{ a.submissions }} ({{ a.graded }} graded)</td>
+        <td><div class="btn-row">
+          <a class="btn small" href="{{ url_for('assignment_detail', assignment_id=a.id) }}">View &amp; submit</a>
+          <form class="inline" method="post" action="{{ url_for('delete_assignment', assignment_id=a.id) }}">
+            <button class="btn small danger" type="submit" data-confirm="Delete assignment '{{ a.title }}'?">Delete</button>
+          </form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No assignments yet. Publish one above.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Awaiting grading</h2>
+  {% if pending %}
+  <table>
+    <thead><tr><th>Assignment</th><th>Student</th><th>Submitted</th><th>Marks</th></tr></thead>
+    <tbody>
+      {% for s in pending %}
+      <tr>
+        <td>{{ s.assignment.title if s.assignment else '?' }}</td>
+        <td>{{ s.student.name if s.student else '?' }}</td>
+        <td>{{ s.submitted_on }}{% if s.late %} <span class="badge amber">late</span>{% endif %}</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('grade', submission_id=s.id) }}">
+            <input type="number" name="marks" step="0.5" min="0" max="{{ s.assignment.max_marks if s.assignment else 100 }}" placeholder="marks" style="width: 90px;" required>
+            <input type="text" name="feedback" placeholder="feedback (optional)" style="width: 160px;">
+            <button class="btn small" type="submit">Grade</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Nothing awaiting grading.</p>
+  {% endif %}
+</div>
+{% endblock %}
